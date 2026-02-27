@@ -14,7 +14,7 @@ It is designed as a drop-in alternative to `Oban Web` for teams that want a free
 
 ## Installation
 
-Add the dependency in your app (from GitHub):
+Repository is public, so you can use it directly from GitHub:
 
 ```elixir
 def deps do
@@ -70,3 +70,12 @@ You can also call `oban_ui "/oban-ui", oban: MyApp.Oban` if you prefer a shorter
 ## Tailwind
 
 All UI markup uses Tailwind utility classes. No global CSS overrides are required.
+
+## License
+
+This project is licensed under the MIT License.
+See [LICENSE](./LICENSE).
+
+## Credits
+
+Initial version of this library and UI implementation was built by Codex (GPT-5) in collaboration with the project owner.
