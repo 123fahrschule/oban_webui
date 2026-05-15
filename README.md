@@ -33,7 +33,7 @@ For local development you can still use a path dependency:
 Or from Hex (when published):
 
 ```elixir
-{:oban_webui, "~> 0.1.0"}
+ {:oban_webui, github: "123fahrschule/oban_webui"}
 ```
 
 ## Router setup
