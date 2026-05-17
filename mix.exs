@@ -29,7 +29,8 @@ defmodule ObanWebUI.MixProject do
       {:oban, "~> 2.17"},
       {:phoenix, "~> 1.7"},
       {:phoenix_html, "~> 4.1"},
-      {:phoenix_live_view, "~> 1.0"}
+      {:phoenix_live_view, "~> 1.0"},
+      {:cognit, github: "123fahrschule/cognit", tag: "0.2.18"}
     ]
   end
 

@@ -67,6 +67,69 @@ Options:
 
 You can also call `oban_ui "/oban-ui", oban: MyApp.Oban` if you prefer a shorter macro name.
 
+## Cognit integrated router setup
+
+`ObanWebUI` also ships a Cognit-based LiveView for applications that already use
+Cognit and want the jobs UI to render inside their existing authenticated layout
+instead of looking like a separate dashboard page.
+
+There are two integration styles.
+
+### Mount inside an existing `live_session`
+
+Use this when the host application already has an authenticated LiveView session
+with its own `root_layout`, `layout`, `on_mount` hooks, locale hooks, sidebar
+hooks, and so on:
+
+```elixir
+defmodule MyAppWeb.Router do
+  use MyAppWeb, :router
+  import ObanWebUI.Router
+
+  scope "/admin", MyAppWeb.Admin do
+    pipe_through [:browser, :require_authenticated_user]
+
+    live_session :admin,
+      root_layout: {MyAppWeb.Layouts, :root},
+      layout: {MyAppWeb.Layouts, :app},
+      on_mount: [MyAppWeb.UserAuth] do
+      live "/", DashboardLive
+      oban_webui_live_route "/background-jobs"
+    end
+  end
+end
+```
+
+In this mode the LiveView is rendered as part of the host application's layout.
+It defaults to the `Oban` instance and a page size of `25`.
+
+### Mount as its own Cognit LiveView session
+
+Use this when you want ObanWebUI to create the LiveView session, but still render
+inside the host application's layouts and auth hooks:
+
+```elixir
+defmodule MyAppWeb.Router do
+  use MyAppWeb, :router
+  import ObanWebUI.Router
+
+  scope "/admin" do
+    pipe_through [:browser, :require_authenticated_user]
+
+    oban_webui_cognit_dashboard "/background-jobs",
+      oban: MyApp.Oban,
+      page_size: 50,
+      root_layout: {MyAppWeb.Layouts, :root},
+      layout: {MyAppWeb.Layouts, :app},
+      on_mount: [MyAppWeb.UserAuth]
+  end
+end
+```
+
+The Cognit route exposes the same job and queue management actions as the
+standalone dashboard, but leaves page chrome, navigation, authentication, and
+overall spacing to the host app.
+
 ## Tailwind
 
 All UI markup uses Tailwind utility classes. No global CSS overrides are required.

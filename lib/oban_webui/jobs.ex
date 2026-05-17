@@ -23,7 +23,7 @@ defmodule ObanWebUI.Jobs do
       jobs: jobs,
       total_jobs: total,
       total_pages: total_pages,
-      state_counts: state_counts(oban_name),
+      state_counts: state_counts(oban_name, filters),
       queues: list_queues(oban_name),
       workers: list_workers(oban_name)
     }
@@ -82,10 +82,19 @@ defmodule ObanWebUI.Jobs do
   def get_jobs(_oban_name, _job_ids), do: []
 
   def state_counts(oban_name) do
+    state_counts(oban_name, %{queue: nil, worker: nil, search: nil})
+  end
+
+  def state_counts(oban_name, filters) do
     repo = repo_for(oban_name)
 
     counts =
-      from(job in Job, group_by: job.state, select: {job.state, count(job.id)})
+      Job
+      |> apply_queue_filter(filters.queue)
+      |> apply_worker_filter(filters.worker)
+      |> apply_search_filter(filters.search)
+      |> group_by([job], job.state)
+      |> select([job], {job.state, count(job.id)})
       |> repo.all()
       |> Map.new()
 
